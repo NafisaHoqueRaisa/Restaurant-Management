@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Reports & Analytics - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Reports & Analytics</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2>Daily Sales (Last 7 Days)</h2>
+        {% if daily_sales %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Total Sales</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for day in daily_sales %}
+                <tr>
+                    <td>{{ day.date }}</td>
+                    <td><strong>${{ "%.2f"|format(day.total) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        {% set total_week_sales = daily_sales|sum(attribute='total') %}
+        {% set avg_daily_sales = total_week_sales / daily_sales|length if daily_sales|length > 0 else 0 %}
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>${{ "%.2f"|format(total_week_sales) }}</h3>
+                <p>Week Total</p>
+            </div>
+            <div class="stat-card">
+                <h3>${{ "%.2f"|format(avg_daily_sales) }}</h3>
+                <p>Daily Average</p>
+            </div>
+        </div>
+        {% else %}
+        <p>No sales data available for the last 7 days.</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h2>Top Selling Items</h2>
+        {% if top_items %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity Sold</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in top_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.total_quantity }}</td>
+                    <td><strong>${{ "%.2f"|format(item.total_revenue) }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p>No sales data available for top items.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div class="card">
+    <h2>Low Stock Alerts</h2>
+    {% if low_stock %}
+    <div style="background: #f8d7da; padding: 1rem; border-radius: 8px; border: 1px solid #f5c6cb;">
+        <h3 style="color: #721c24; margin-bottom: 1rem;">⚠️ Items Need Restocking:</h3>
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Current Stock</th>
+                    <th>Minimum Level</th>
+                    <th>Unit</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in low_stock %}
+                <tr>
+                    <td>{{ item.item_name }}</td>
+                    <td style="color: #dc3545; font-weight: bold;">{{ item.quantity }}</td>
+                    <td>{{ item.min_quantity }}</td>
+                    <td>{{ item.unit }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p style="color: #28a745;">✅ All inventory items are above minimum stock levels.</p>
+    {% endif %}
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Business Insights</h2>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px;">
+                <h4>📈 Sales Performance</h4>
+                <ul>
+                    <li>Monitor daily sales trends</li>
+                    <li>Identify peak business hours</li>
+                    <li>Track seasonal patterns</li>
+                    <li>Compare performance across periods</li>
+                </ul>
+            </div>
+            <div style="background: #fff3cd; padding: 1rem; border-radius: 8px;">
+                <h4>🍽️ Menu Analysis</h4>
+                <ul>
+                    <li>Identify best-selling items</li>
+                    <li>Find underperforming dishes</li>
+                    <li>Optimize menu pricing</li>
+                    <li>Plan inventory accordingly</li>
+                </ul>
+            </div>
+            <div style="background: #d1ecf1; padding: 1rem; border-radius: 8px;">
+                <h4>📊 Inventory Management</h4>
+                <ul>
+                    <li>Prevent stockouts</li>
+                    <li>Reduce waste</li>
+                    <li>Optimize ordering</li>
+                    <li>Control costs</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>Quick Actions</h2>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <a href="{{ url_for('orders') }}" class="btn">View All Orders</a>
+            <a href="{{ url_for('inventory') }}" class="btn">Manage Inventory</a>
+            <a href="{{ url_for('menu') }}" class="btn">Update Menu</a>
+            <a href="{{ url_for('feedback') }}" class="btn">Check Feedback</a>
+        </div>
+        
+        <h3 style="margin-top: 2rem;">Report Generation Tips</h3>
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px;">
+            <ul>
+                <li>Review reports daily for insights</li>
+                <li>Use data to make informed decisions</li>
+                <li>Share reports with management</li>
+                <li>Track progress over time</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+
+{% endblock %}

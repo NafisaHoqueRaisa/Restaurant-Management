@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Table Management - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Table Management</h1>
+
+<div class="card">
+    <h2>Add New Table</h2>
+    <form method="POST" action="{{ url_for('add_table') }}" style="max-width: 400px;">
+        <div class="form-group">
+            <label for="table_number">Table Number:</label>
+            <input type="number" id="table_number" name="table_number" required min="1">
+        </div>
+        <div class="form-group">
+            <label for="capacity">Capacity:</label>
+            <input type="number" id="capacity" name="capacity" required min="1" max="20">
+        </div>
+        <button type="submit" class="btn">Add Table</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Tables</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Table Number</th>
+                <th>Capacity</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for table in tables %}
+            <tr>
+                <td>{{ table.table_number }}</td>
+                <td>{{ table.capacity }} people</td>
+                <td>
+                    <span class="status-{{ table.status }}">
+                        {{ table.status.title() }}
+                    </span>
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('update_table_status', table_id=table.id) }}" style="display: inline;">
+                        <select name="status" style="margin-right: 0.5rem;">
+                            <option value="available" {% if table.status == 'available' %}selected{% endif %}>Available</option>
+                            <option value="occupied" {% if table.status == 'occupied' %}selected{% endif %}>Occupied</option>
+                            <option value="reserved" {% if table.status == 'reserved' %}selected{% endif %}>Reserved</option>
+                            <option value="maintenance" {% if table.status == 'maintenance' %}selected{% endif %}>Maintenance</option>
+                        </select>
+                        <button type="submit" class="btn btn-warning">Update</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="card">
+    <h2>Table Status Legend</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+        <div>
+            <span class="status-available">Available</span> - Ready for customers
+        </div>
+        <div>
+            <span class="status-occupied">Occupied</span> - Currently in use
+        </div>
+        <div>
+            <span class="status-pending">Reserved</span> - Reserved for later
+        </div>
+        <div>
+            <span class="status-completed">Maintenance</span> - Under maintenance
+        </div>
+    </div>
+</div>
+{% endblock %}
+

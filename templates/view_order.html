@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Order #{{ order.id }}</h1>
+
+<div class="grid">
+    <div class="card">
+        <h2>Order Information</h2>
+        <table class="table">
+            <tr>
+                <td><strong>Order ID:</strong></td>
+                <td>#{{ order.id }}</td>
+            </tr>
+            <tr>
+                <td><strong>Table:</strong></td>
+                <td>Table {{ order.table_number }}</td>
+            </tr>
+            <tr>
+                <td><strong>Waiter:</strong></td>
+                <td>{{ order.waiter_name or 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td><strong>Status:</strong></td>
+                <td>
+                    <span class="status-{{ order.status }}">
+                        {{ order.status.title() }}
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Total Amount:</strong></td>
+                <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Created At:</strong></td>
+                <td>{{ order.created_at }}</td>
+            </tr>
+        </table>
+        
+        {% if order.status != 'completed' %}
+        <h3>Update Order Status</h3>
+        <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}">
+            <div class="form-group">
+                <label for="status">New Status:</label>
+                <select id="status" name="status" required>
+                    <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="preparing" {% if order.status == 'preparing' %}selected{% endif %}>Preparing</option>
+                    <option value="ready" {% if order.status == 'ready' %}selected{% endif %}>Ready</option>
+                    <option value="completed" {% if order.status == 'completed' %}selected{% endif %}>Completed</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-warning">Update Status</button>
+        </form>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h2>Order Items</h2>
+        {% if order_items %}
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in order_items %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>${{ "%.2f"|format(item.price) }}</td>
+                    <td>${{ "%.2f"|format(item.quantity * item.price) }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td colspan="3"><strong>Total:</strong></td>
+                    <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+        {% else %}
+        <p>No items in this order.</p>
+        {% endif %}
+    </div>
+</div>
+
+<div style="margin-top: 2rem;">
+    <a href="{{ url_for('orders') }}" class="btn">Back to Orders</a>
+    {% if order.status == 'completed' %}
+    <a href="{{ url_for('billing') }}" class="btn btn-success">View in Billing</a>
+    {% endif %}
+</div>
+{% endblock %}
+

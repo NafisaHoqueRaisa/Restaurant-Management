@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Orders - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Orders Management</h1>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+        <h2>All Orders</h2>
+        <a href="{{ url_for('new_order') }}" class="btn btn-success">Create New Order</a>
+    </div>
+    
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Table</th>
+                <th>Waiter</th>
+                <th>Status</th>
+                <th>Total Amount</th>
+                <th>Created At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>Table {{ order.table_number }}</td>
+                <td>{{ order.waiter_name or 'N/A' }}</td>
+                <td>
+                    <span class="status-{{ order.status }}">
+                        {{ order.status.title() }}
+                    </span>
+                </td>
+                <td>${{ "%.2f"|format(order.total_amount) }}</td>
+                <td>{{ order.created_at.split(' ')[0] }} {{ order.created_at.split(' ')[1][:5] }}</td>
+                <td>
+                    <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-warning">View</a>
+                    {% if order.status == 'pending' %}
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display: inline;">
+                        <input type="hidden" name="status" value="preparing">
+                        <button type="submit" class="btn">Start Preparing</button>
+                    </form>
+                    {% elif order.status == 'preparing' %}
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display: inline;">
+                        <input type="hidden" name="status" value="ready">
+                        <button type="submit" class="btn btn-success">Mark Ready</button>
+                    </form>
+                    {% elif order.status == 'ready' %}
+                    <form method="POST" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display: inline;">
+                        <input type="hidden" name="status" value="completed">
+                        <button type="submit" class="btn btn-success">Complete Order</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Order Status Legend</h2>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div>
+                <span class="status-pending">Pending</span> - Order received, waiting to be prepared
+            </div>
+            <div>
+                <span class="status-available">Preparing</span> - Order is being prepared in kitchen
+            </div>
+            <div>
+                <span class="status-occupied">Ready</span> - Order is ready to be served
+            </div>
+            <div>
+                <span class="status-completed">Completed</span> - Order has been served and completed
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <h2>Quick Statistics</h2>
+        {% set pending_count = orders|selectattr('status', 'equalto', 'pending')|list|length %}
+        {% set preparing_count = orders|selectattr('status', 'equalto', 'preparing')|list|length %}
+        {% set ready_count = orders|selectattr('status', 'equalto', 'ready')|list|length %}
+        {% set completed_count = orders|selectattr('status', 'equalto', 'completed')|list|length %}
+        
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div>Pending Orders: <strong>{{ pending_count }}</strong></div>
+            <div>Preparing Orders: <strong>{{ preparing_count }}</strong></div>
+            <div>Ready Orders: <strong>{{ ready_count }}</strong></div>
+            <div>Completed Orders: <strong>{{ completed_count }}</strong></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

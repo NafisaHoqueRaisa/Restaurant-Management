@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+
+{% block title %}Create New Order - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Create New Order</h1>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label for="table_id">Select Table:</label>
+            <select id="table_id" name="table_id" required>
+                <option value="">Select a table</option>
+                {% for table in tables %}
+                <option value="{{ table.id }}">Table {{ table.table_number }} (Capacity: {{ table.capacity }}) - Available</option>
+                {% endfor %}
+            </select>
+            <small style="color: #666; font-size: 0.8rem;">Note: Selected table will be marked as occupied when order is created.</small>
+        </div>
+        
+        <h3>Select Menu Items</h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+            {% for item in menu_items %}
+            <div style="background: white; border: 1px solid #e9ecef; padding: 1rem; border-radius: 5px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                    <h4 style="color: #2c3e50; font-size: 1.1rem; font-weight: 600; margin: 0;">{{ item.name }}</h4>
+                    <span style="background-color: #3498db; color: white; padding: 0.25rem 0.5rem; border-radius: 3px; font-size: 0.8rem;">{{ item.category }}</span>
+                </div>
+                <p style="color: #666; margin-bottom: 0.5rem; font-size: 0.9rem;">{{ item.description or 'No description available' }}</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-size: 1.1rem; font-weight: 600; color: #27ae60;">${{ "%.2f"|format(item.price) }}</span>
+                    <div class="form-group" style="margin: 0; width: auto;">
+                        <label for="quantity_{{ item.id }}" style="font-size: 0.8rem; margin-bottom: 0.25rem;">Quantity:</label>
+                        <input type="number" id="quantity_{{ item.id }}" name="quantities[]" min="0" value="0" style="width: 70px; text-align: center;">
+                        <input type="hidden" name="items[]" value="{{ item.id }}">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div style="margin-top: 2rem; padding: 1rem; background-color: #f8f9fa; border-radius: 5px; border: 1px solid #e9ecef;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="margin: 0; color: #2c3e50;">Order Summary</h3>
+                <div id="total-display" style="font-size: 1.2rem; font-weight: 600; color: #27ae60;">Total: $0.00</div>
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-success">Create Order</button>
+                <a href="{{ url_for('orders') }}" class="btn btn-danger">Cancel</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script>
+// Auto-calculate total as user changes quantities
+document.addEventListener('DOMContentLoaded', function() {
+    const quantityInputs = document.querySelectorAll('input[name="quantities[]"]');
+    const menuItems = [
+        {% for item in menu_items %}
+        {
+            "id": {{ item.id }},
+            "name": "{{ item.name }}",
+            "price": {{ item.price }},
+            "description": "{{ item.description or '' }}",
+            "category": "{{ item.category }}"
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    function updateTotal() {
+        let total = 0;
+        quantityInputs.forEach((input, index) => {
+            const quantity = parseInt(input.value) || 0;
+            const price = menuItems[index].price;
+            total += quantity * price;
+        });
+        
+        // Update the total display
+        document.getElementById('total-display').textContent = 'Total: $' + total.toFixed(2);
+    }
+    
+    quantityInputs.forEach(input => {
+        input.addEventListener('change', updateTotal);
+        input.addEventListener('input', updateTotal);
+    });
+});
+</script>
+{% endblock %}

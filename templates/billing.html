@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Billing - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Billing</h1>
+
+<div class="card">
+    <h2>Completed Orders</h2>
+    {% if orders %}
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Order ID</th>
+                <th>Table</th>
+                <th>Waiter</th>
+                <th>Total Amount</th>
+                <th>Completed At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>Table {{ order.table_number }}</td>
+                <td>{{ order.waiter_name or 'N/A' }}</td>
+                <td><strong>${{ "%.2f"|format(order.total_amount) }}</strong></td>
+                <td>{{ order.created_at.split(' ')[0] }} {{ order.created_at.split(' ')[1][:5] }}</td>
+                <td>
+                    <a href="{{ url_for('view_order', order_id=order.id) }}" class="btn btn-warning">View Details</a>
+                    <button onclick="printBill({{ order.id }})" class="btn btn-success">Print Bill</button>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>No completed orders found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Billing Summary</h2>
+    {% if orders %}
+    {% set total_revenue = orders|sum(attribute='total_amount') %}
+    {% set total_orders = orders|length %}
+    {% set avg_order_value = total_revenue / total_orders if total_orders > 0 else 0 %}
+    
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>{{ total_orders }}</h3>
+            <p>Total Orders</p>
+        </div>
+        <div class="stat-card">
+            <h3>${{ "%.2f"|format(total_revenue) }}</h3>
+            <p>Total Revenue</p>
+        </div>
+        <div class="stat-card">
+            <h3>${{ "%.2f"|format(avg_order_value) }}</h3>
+            <p>Average Order Value</p>
+        </div>
+    </div>
+    {% else %}
+    <p>No billing data available.</p>
+    {% endif %}
+</div>
+
+<!-- Print Bill Modal -->
+<div id="billModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000;">
+    <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 2rem; border-radius: 8px; max-width: 500px; width: 90%;">
+        <div id="billContent">
+            <!-- Bill content will be loaded here -->
+        </div>
+        <div style="margin-top: 1rem; text-align: center;">
+            <button onclick="window.print()" class="btn btn-success">Print</button>
+            <button onclick="closeBillModal()" class="btn btn-danger">Close</button>
+        </div>
+    </div>
+</div>
+
+<script>
+function printBill(orderId) {
+    // This is a simplified version - in a real app you'd fetch the order details via AJAX
+    const billContent = `
+        <div style="text-align: center; font-family: monospace;">
+            <h2>RESTAURANT BILL</h2>
+            <p>Order #${orderId}</p>
+            <p>Date: ${new Date().toLocaleDateString()}</p>
+            <p>Time: ${new Date().toLocaleTimeString()}</p>
+            <hr>
+            <p>Thank you for dining with us!</p>
+            <p>Please come again!</p>
+        </div>
+    `;
+    
+    document.getElementById('billContent').innerHTML = billContent;
+    document.getElementById('billModal').style.display = 'block';
+}
+
+function closeBillModal() {
+    document.getElementById('billModal').style.display = 'none';
+}
+
+// Close modal when clicking outside
+document.getElementById('billModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeBillModal();
+    }
+});
+</script>
+
+<style>
+@media print {
+    .navbar, .container > *:not(#billContent), button {
+        display: none !important;
+    }
+    #billModal {
+        position: static !important;
+        background: none !important;
+    }
+    #billContent {
+        background: white !important;
+    }
+}
+</style>
+{% endblock %}
+

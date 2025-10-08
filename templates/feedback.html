@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Feedback - Restaurant Management System{% endblock %}
+
+{% block content %}
+<h1>Customer Feedback</h1>
+
+<div class="card">
+    <h2>Add New Feedback</h2>
+    <form method="POST" action="{{ url_for('add_feedback') }}" style="max-width: 500px;">
+        <div class="form-group">
+            <label for="customer_name">Customer Name:</label>
+            <input type="text" id="customer_name" name="customer_name" required>
+        </div>
+        <div class="form-group">
+            <label for="rating">Rating:</label>
+            <select id="rating" name="rating" required>
+                <option value="">Select Rating</option>
+                <option value="5">⭐⭐⭐⭐⭐ Excellent (5)</option>
+                <option value="4">⭐⭐⭐⭐ Very Good (4)</option>
+                <option value="3">⭐⭐⭐ Good (3)</option>
+                <option value="2">⭐⭐ Fair (2)</option>
+                <option value="1">⭐ Poor (1)</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="comment">Comment:</label>
+            <textarea id="comment" name="comment" rows="4" placeholder="Share your experience with us..."></textarea>
+        </div>
+        <button type="submit" class="btn">Submit Feedback</button>
+    </form>
+</div>
+
+<div class="card">
+    <h2>All Feedback</h2>
+    {% if feedback_list %}
+    <div style="display: grid; gap: 1rem;">
+        {% for feedback in feedback_list %}
+        <div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background: white;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h3 style="margin: 0;">{{ feedback.customer_name or 'Anonymous' }}</h3>
+                <div>
+                    {% for i in range(5) %}
+                        {% if i < feedback.rating %}
+                            <span style="color: #ffc107;">⭐</span>
+                        {% else %}
+                            <span style="color: #ddd;">⭐</span>
+                        {% endif %}
+                    {% endfor %}
+                    <span style="margin-left: 0.5rem; color: #666;">({{ feedback.rating }}/5)</span>
+                </div>
+            </div>
+            {% if feedback.comment %}
+            <p style="margin: 0; color: #333;">{{ feedback.comment }}</p>
+            {% else %}
+            <p style="margin: 0; color: #666; font-style: italic;">No comment provided</p>
+            {% endif %}
+            <div style="margin-top: 1rem; color: #666; font-size: 0.9rem;">
+                Submitted on {{ feedback.created_at.split(' ')[0] }} at {{ feedback.created_at.split(' ')[1][:5] }}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p>No feedback submitted yet.</p>
+    {% endif %}
+</div>
+
+<div class="grid">
+    <div class="card">
+        <h2>Feedback Statistics</h2>
+        {% if feedback_list %}
+        {% set total_feedback = feedback_list|length %}
+        {% set avg_rating = feedback_list|sum(attribute='rating') / total_feedback %}
+        {% set five_star = feedback_list|selectattr('rating', 'equalto', 5)|list|length %}
+        {% set four_star = feedback_list|selectattr('rating', 'equalto', 4)|list|length %}
+        {% set three_star = feedback_list|selectattr('rating', 'equalto', 3)|list|length %}
+        {% set two_star = feedback_list|selectattr('rating', 'equalto', 2)|list|length %}
+        {% set one_star = feedback_list|selectattr('rating', 'equalto', 1)|list|length %}
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>{{ "%.1f"|format(avg_rating) }}</h3>
+                <p>Average Rating</p>
+            </div>
+            <div class="stat-card">
+                <h3>{{ total_feedback }}</h3>
+                <p>Total Reviews</p>
+            </div>
+        </div>
+        
+        <h3>Rating Distribution</h3>
+        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span>⭐⭐⭐⭐⭐ (5):</span>
+                <div style="flex: 1; background: #f0f0f0; border-radius: 4px; height: 20px;">
+                    <div style="background: #28a745; height: 100%; width: {{ (five_star / total_feedback * 100) if total_feedback > 0 else 0 }}%; border-radius: 4px;"></div>
+                </div>
+                <span>{{ five_star }} ({{ "%.1f"|format(five_star / total_feedback * 100) if total_feedback > 0 else 0 }}%)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span>⭐⭐⭐⭐ (4):</span>
+                <div style="flex: 1; background: #f0f0f0; border-radius: 4px; height: 20px;">
+                    <div style="background: #28a745; height: 100%; width: {{ (four_star / total_feedback * 100) if total_feedback > 0 else 0 }}%; border-radius: 4px;"></div>
+                </div>
+                <span>{{ four_star }} ({{ "%.1f"|format(four_star / total_feedback * 100) if total_feedback > 0 else 0 }}%)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span>⭐⭐⭐ (3):</span>
+                <div style="flex: 1; background: #f0f0f0; border-radius: 4px; height: 20px;">
+                    <div style="background: #ffc107; height: 100%; width: {{ (three_star / total_feedback * 100) if total_feedback > 0 else 0 }}%; border-radius: 4px;"></div>
+                </div>
+                <span>{{ three_star }} ({{ "%.1f"|format(three_star / total_feedback * 100) if total_feedback > 0 else 0 }}%)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span>⭐⭐ (2):</span>
+                <div style="flex: 1; background: #f0f0f0; border-radius: 4px; height: 20px;">
+                    <div style="background: #fd7e14; height: 100%; width: {{ (two_star / total_feedback * 100) if total_feedback > 0 else 0 }}%; border-radius: 4px;"></div>
+                </div>
+                <span>{{ two_star }} ({{ "%.1f"|format(two_star / total_feedback * 100) if total_feedback > 0 else 0 }}%)</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <span>⭐ (1):</span>
+                <div style="flex: 1; background: #f0f0f0; border-radius: 4px; height: 20px;">
+                    <div style="background: #dc3545; height: 100%; width: {{ (one_star / total_feedback * 100) if total_feedback > 0 else 0 }}%; border-radius: 4px;"></div>
+                </div>
+                <span>{{ one_star }} ({{ "%.1f"|format(one_star / total_feedback * 100) if total_feedback > 0 else 0 }}%)</span>
+            </div>
+        </div>
+        {% else %}
+        <p>No feedback data available.</p>
+        {% endif %}
+    </div>
+    
+    <div class="card">
+        <h2>Feedback Tips</h2>
+        <div style="display: flex; flex-direction: column; gap: 1rem;">
+            <div style="background: #e8f5e8; padding: 1rem; border-radius: 8px;">
+                <h4>✅ Positive Feedback</h4>
+                <p>Great for understanding what customers love about your restaurant.</p>
+            </div>
+            <div style="background: #fff3cd; padding: 1rem; border-radius: 8px;">
+                <h4>⚠️ Areas for Improvement</h4>
+                <p>Use lower ratings to identify areas that need attention.</p>
+            </div>
+            <div style="background: #d1ecf1; padding: 1rem; border-radius: 8px;">
+                <h4>💡 Action Items</h4>
+                <ul>
+                    <li>Respond to feedback promptly</li>
+                    <li>Address common complaints</li>
+                    <li>Celebrate positive feedback</li>
+                    <li>Use feedback for menu improvements</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
